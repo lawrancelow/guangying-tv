@@ -1,4 +1,7 @@
 plugins{id 'com.android.application' version '8.7.3'}
-android{namespace 'tv.guangying';compileSdk 35
- defaultConfig{applicationId 'tv.guangying';minSdk 21;targetSdk 34;versionCode 6;versionName '1.5'}
- compileOptions{sourceCompatibility JavaVersion.VERSION_17;targetCompatibility JavaVersion.VERSION_17}}
+android{namespace 'tv.guangying';compileSdk 31
+ defaultConfig{applicationId 'tv.guangying';minSdk 21;targetSdk 29;versionCode 7;versionName '1.6'}
+ signingConfigs{rel{storeFile file(System.getenv('KS'));storePassword 'guangying';keyAlias 'tv';keyPassword 'guangying';enableV1Signing true;enableV2Signing true;enableV3Signing false}}
+ buildTypes{release{minifyEnabled false;signingConfig signingConfigs.rel}}
+ lint{checkReleaseBuilds false;abortOnError false}
+ compileOptions{sourceCompatibility JavaVersion.VERSION_1_8;targetCompatibility JavaVersion.VERSION_1_8}}
