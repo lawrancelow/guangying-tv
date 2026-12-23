@@ -42,3 +42,4 @@ h2{font-size:1.15rem;margin:1.6rem 0 .6rem;font-weight:600;display:flex;align-it
 #player aside.list{display:block}#player aside.list .ep{display:block;width:100%;text-align:left;padding:.6rem .8rem;margin-bottom:.4rem;font-size:.85rem}
 .note{color:var(--mu);margin:0 0 1rem;max-width:60ch}
 .flat .im{aspect-ratio:16/5;font-size:1rem}.flat em{margin-top:.45rem}
+@supports not (width:clamp(1px,2px,3px)){:root{--pad:4vw;font-size:18px}.row .card{margin-right:16px}.hero h1{font-size:32px}}
