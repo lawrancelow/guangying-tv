@@ -1,0 +1,6 @@
+Performing Streamed Install
+Success
+3140
+9
+    versionName=1.6
+    signatures=PackageSignatures{3a658a2 version:2, signatures:[673d8843], past signatures:[]}
