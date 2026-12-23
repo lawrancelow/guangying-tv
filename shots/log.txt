@@ -1,0 +1,21 @@
+Performing Streamed Install
+Success
+31272
+12
+    versionName=1.6
+    signatures=PackageSignatures{4365484 version:2, signatures:[673d8843], past signatures:[]}
+12-23 12:49:33.780  7744  7744 E AndroidRuntime: Process: com.android.systemui, PID: 7744
+12-23 12:49:33.912  7773  7773 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:33.912  7773  7773 E AndroidRuntime: Process: com.android.systemui, PID: 7773
+12-23 12:49:34.037  7802  7802 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:34.037  7802  7802 E AndroidRuntime: Process: com.android.systemui, PID: 7802
+12-23 12:49:34.152  7831  7831 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:34.152  7831  7831 E AndroidRuntime: Process: com.android.systemui, PID: 7831
+12-23 12:49:34.281  7859  7859 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:34.281  7859  7859 E AndroidRuntime: Process: com.android.systemui, PID: 7859
+12-23 12:49:34.456  7892  7892 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:34.456  7892  7892 E AndroidRuntime: Process: com.android.systemui, PID: 7892
+12-23 12:49:34.594  7929  7929 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:34.594  7929  7929 E AndroidRuntime: Process: com.android.systemui, PID: 7929
+12-23 12:49:34.887  7959  7959 E AndroidRuntime: FATAL EXCEPTION: main
+12-23 12:49:34.887  7959  7959 E AndroidRuntime: Process: com.android.systemui, PID: 7959
