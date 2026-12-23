@@ -17,39 +17,53 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      - uses: actions/cache@v4
+        with:
+          path: ks
+          key: tv-sign-1
       - run: |
+          mkdir -p ks; test -f ks/k.jks || keytool -genkeypair -keystore ks/k.jks -storepass guangying -keypass guangying -alias tv -keyalg RSA -keysize 2048 -sigalg SHA256withRSA -validity 12000 -dname "CN=GuangYing"
           M=b/app/src/main; mkdir -p $M/java/tv/guangying $M/res/values $M/res/drawable
           cp android/settings.gradle b/; cp android/app.gradle b/app/build.gradle
           cp android/AndroidManifest.xml $M/; cp android/MainActivity.java $M/java/tv/guangying/
           cp android/styles.xml $M/res/values/; cp android/*.png $M/res/drawable/
           echo "package tv.guangying; class BuildInfo{static final String HOME=\"https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/\";}" > $M/java/tv/guangying/BuildInfo.java
-          cd b && gradle assembleDebug --no-daemon && cp app/build/outputs/apk/debug/app-debug.apk ../guangying-tv.apk
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view tv >/dev/null 2>&1 || gh release create tv -t "光影匣 電視版" -n "安卓電視安裝檔"
+          export KS=$PWD/ks/k.jks
+          cd b && gradle assembleRelease --no-daemon && cp app/build/outputs/apk/release/app-release.apk ../guangying-tv.apk && cd ..
+          T=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); mkdir out; cp guangying-tv.apk out/
+          ($T/apksigner verify -v --min-sdk-version 21 guangying-tv.apk; $T/aapt2 dump badging guangying-tv.apk; $T/zipalign -c -v 4 guangying-tv.apk | tail -1; sha256sum guangying-tv.apk) > out/info.txt 2>&1
+          gh release download tv -p guangying-tv.apk -O out/old.apk || true
+          git config user.name build; git config user.email build@users.noreply.github.com
+          git checkout -B tv-apk; git add -f out; git commit -m "安裝檔"; git push -f origin tv-apk
           gh release upload tv guangying-tv.apk --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
   test:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 24, target: default, arch: x86}
+          - {api: 28, target: default, arch: x86}
+          - {api: 31, target: android-tv, arch: x86}
     steps:
       - uses: actions/checkout@v4
-      - run: gh release download tv -p guangying-tv.apk
-        env:
-          GH_TOKEN: ${{ github.token }}
+        with:
+          ref: tv-apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
-          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; cp out/guangying-tv.apk .
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 31
-          target: android-tv
-          arch: x86
-          profile: tv_1080p
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
           disable-animations: true
           script: bash android/test.sh
       - if: always()
         run: |
           git config user.name test; git config user.email test@users.noreply.github.com
-          git checkout -B tv-test; git add -f shots; git commit -m "電視實測截圖"; git push -f origin tv-test
+          git checkout -B tv-t${{ matrix.api }}; git add -f shots; git commit -m "實測"; git push -f origin tv-t${{ matrix.api }}
