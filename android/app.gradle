@@ -1,4 +1,4 @@
 plugins{id 'com.android.application' version '8.7.3'}
 android{namespace 'tv.guangying';compileSdk 35
- defaultConfig{applicationId 'tv.guangying';minSdk 21;targetSdk 34;versionCode 3;versionName '1.2'}
+ defaultConfig{applicationId 'tv.guangying';minSdk 21;targetSdk 34;versionCode 4;versionName '1.3'}
  compileOptions{sourceCompatibility JavaVersion.VERSION_17;targetCompatibility JavaVersion.VERSION_17}}
