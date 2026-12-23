@@ -1,7 +1,7 @@
 package tv.guangying;
 import android.app.Activity;import android.content.Intent;import android.net.Uri;import android.os.*;import android.view.*;import android.webkit.*;import android.widget.*;
 public class MainActivity extends Activity{
- static final String HOME=BuildInfo.HOME;WebView w;FrameLayout root;View full;WebChromeClient.CustomViewCallback cb;View dot;boolean cur;float cx,cy;
+ static final String HOME=BuildInfo.HOME;WebView w;FrameLayout root;View full;WebChromeClient.CustomViewCallback cb;View dot;boolean cur,eat;float cx,cy;
  public class TV{@JavascriptInterface public void cursor(){runOnUiThread(()->cursorOn());}}
  @Override protected void onCreate(Bundle b){super.onCreate(b);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
   root=new FrameLayout(this);w=new WebView(this);w.setBackgroundColor(0xFF0B1619);root.addView(w);setContentView(root);
@@ -24,9 +24,10 @@ public class MainActivity extends Activity{
  void offline(){w.loadDataWithBaseURL(null,"<body style='background:#0b1619;color:#edf1ee;font:28px sans-serif;padding:15%'>連不上網路。請檢查電視的網路，再按遙控器確認鍵重試。<br><br><a href='"+HOME+"' autofocus style='color:#f4b942'>重試</a>","text/html","utf-8",null);}
  @Override public boolean dispatchKeyEvent(KeyEvent e){int k=e.getKeyCode();
   if(cur){if(e.getAction()!=KeyEvent.ACTION_DOWN)return true;float st=root.getWidth()*(e.getRepeatCount()>4?.03f:.012f);
-   if(k==KeyEvent.KEYCODE_BACK)cursorOff();else if(k==KeyEvent.KEYCODE_DPAD_CENTER||k==KeyEvent.KEYCODE_ENTER){if(e.getRepeatCount()==0)tap();}
+   if(k==KeyEvent.KEYCODE_BACK){eat=true;cursorOff();}else if(k==KeyEvent.KEYCODE_DPAD_CENTER||k==KeyEvent.KEYCODE_ENTER){if(e.getRepeatCount()==0)tap();}
    else if(k==KeyEvent.KEYCODE_DPAD_LEFT)cx-=st;else if(k==KeyEvent.KEYCODE_DPAD_RIGHT)cx+=st;else if(k==KeyEvent.KEYCODE_DPAD_UP)cy-=st;else if(k==KeyEvent.KEYCODE_DPAD_DOWN)cy+=st;else return super.dispatchKeyEvent(e);
    if(cur)place();return true;}
+  if(eat&&k==KeyEvent.KEYCODE_BACK){if(e.getAction()==KeyEvent.ACTION_UP)eat=false;return true;}
   if(k==KeyEvent.KEYCODE_BACK){if(e.getAction()==KeyEvent.ACTION_UP){if(full!=null)w.getWebChromeClient().onHideCustomView();else w.evaluateJavascript("window.tvBack?tvBack():false",r->{if(!"true".equals(r))finish();});}return true;}
   if(e.getAction()==KeyEvent.ACTION_DOWN&&(k==KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE||k==KeyEvent.KEYCODE_MEDIA_PLAY||k==KeyEvent.KEYCODE_MEDIA_PAUSE)){w.evaluateJavascript("document.dispatchEvent(new KeyboardEvent('keydown',{key:'MediaPlayPause',bubbles:true}))",null);return true;}
   return super.dispatchKeyEvent(e);}
