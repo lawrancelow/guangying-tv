@@ -11,3 +11,7 @@ k 4; sleep 1; k 4; sleep 3; s 8-back
 k 4; sleep 2; s 9-back2
 adb logcat -d | grep -E "AndroidRuntime|chromium.*(Error|error)|tv.guangying" | tail -60 > shots/log.txt
 adb shell dumpsys package com.google.android.webview | grep versionName >> shots/log.txt; true
+cat > e.js <<'X'
+const {chromium}=require('playwright-core');(async()=>{const b=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']});const g=await b.newPage({viewport:{width:1280,height:720}});await g.goto('https://lawrancelow.github.io/guangying-tv/');await g.waitForTimeout(4000);await g.keyboard.press('Enter');await g.waitForTimeout(3000);await g.keyboard.press('Enter');await g.waitForTimeout(20000);await g.screenshot({path:'shots/desktop.png'});await b.close()})()
+X
+npm i playwright-core >/dev/null 2>&1; node e.js 2>&1 | tail -5 >> shots/log.txt; true
