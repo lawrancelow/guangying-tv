@@ -4,7 +4,7 @@ var D=window.DATA,SRC=D.src,ALL=D.items.map(function(r,i){return{c:r[0],s:SRC[r[
 ALL.forEach(function(o){BY[o.id]=o});
 D.live.forEach(function(l){var o={c:'live',s:l[2],k:'H',id:l[1],t:l[0],f:'',g:l[3]};BY[o.id]=o});
 var LIVE=D.live.map(function(l){return BY[l[1]]});
-var TABS=[['home','首頁'],['show','綜藝'],['movie','電影'],['drama','劇集'],['short','短劇'],['anime','動畫'],['ru','俄羅斯'],['doc','紀錄片'],['live','直播'],['mine','我的'],['search','搜尋']];
+var TABS=[['home','首頁'],['show','綜藝'],['movie','電影'],['drama','劇集'],['short','短劇'],['hg','紅果'],['anime','動畫'],['ru','俄羅斯'],['doc','紀錄片'],['live','直播'],['mine','我的'],['search','搜尋']];
 var CAT={movie:[['zhm','華語'],['kdm','韓國'],['jdm','日本'],['wm','歐美'],['rm','俄羅斯']],drama:[['zh','華語劇'],['kd','韓劇'],['jd','日劇'],['wt','歐美劇'],['rs','俄劇']],short:[['sd','短劇']],anime:[['an','日本與國產動畫'],['ra','俄羅斯動畫']],show:[['tv','台灣'],['kv','韓國'],['jv','日本'],['wv','歐美'],['zv','中國大陸']],ru:[['rm','電影'],['rs','劇集'],['ra','動畫']],doc:[['dc','紀錄片']]};
 var $=function(q,e){return(e||document).querySelector(q)},$$=function(q,e){return[].slice.call((e||document).querySelectorAll(q))};
 var nav=$('#nav'),main=$('#main'),P=$('#player'),stage=$('#stage'),bar=$('#bar'),epsP=$('#eps');
@@ -39,10 +39,17 @@ function render(){var h=decodeURIComponent(location.hash.slice(1))||'home',a=h.s
   if(ss.length>1){var c2=el('div','chips');['全部'].concat(ss).forEach(function(s,i){var on=i?s==src:!src,b=el('button','chip'+(on?' on':''),s);b.onclick=function(){go(v+'/'+sub+(i?'/'+s:''))};c2.appendChild(b)});main.appendChild(c2)}
   grid(src?l.filter(function(o){return o.s==src}):l)}
  else if(v=='live'){var gs={};LIVE.forEach(function(o){(gs[o.g]=gs[o.g]||[]).push(o)});Object.keys(gs).forEach(function(k){main.appendChild(el('h2','',k));var g=el('div','grid');gs[k].forEach(function(o){g.appendChild(card(o))});main.appendChild(g)})}
+ else if(v=='hg')hongguo();
  else if(v=='mine'){var f=fav.filter(function(k){return BY[k]}).map(function(k){return BY[k]});row('繼續觀看',recent());row('我的收藏',f);if(!main.children.length)main.appendChild(el('p','empty','還沒有紀錄。看過的影片會自動出現在這裡；在影片頁按「收藏」也會加進來。'))}
  else if(v=='search'){var i=el('input','search');i.type='search';i.placeholder='片名、演員、平台';i.setAttribute('aria-label','搜尋');i.value=a[1]||'';main.appendChild(i);var box=el('div');main.appendChild(box);var t,run=function(){var q=i.value.trim();try{history.replaceState(null,'','#search/'+encodeURIComponent(q))}catch(e){}box.innerHTML='';grow=null;if(!q)return;var r=search(q);box.appendChild(el('h2','',r.length?r.length+' 個結果':'沒有找到「'+q+'」'));if(!r.length){var y=el('button','act','到 YouTube 搜尋');y.onclick=function(){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank')};box.appendChild(y)}var m=main;main=box;if(r.length)grid(r.slice(0,300));main=m;var E=el('div');box.insertBefore(E,box.children[0]);Promise.all(CAT.show.map(function(c){return epsOf(c[0]).catch(function(){return{}})})).then(function(z){if(i.value.trim()!=q||!E.isConnected)return;var w=norm(q).split(/\s+/),hit=[];z.forEach(function(d){for(var k in d)if(BY[k])d[k].forEach(function(x,j){var t=norm(x[1]);if(w.every(function(y){return t.indexOf(y)>=0}))hit.push([BY[k],x,j])})});if(!hit.length)return;E.appendChild(el('h2','','綜藝單集 '+hit.length+' 集'));var R=el('div','row');hit.slice(0,60).forEach(function(h){R.appendChild(epCard(h[0],h[1],h[2]))});E.appendChild(R);if(!r.length)box.children[1].hidden=true})};i.oninput=function(){clearTimeout(t);t=setTimeout(run,250)};run();setTimeout(function(){i.focus()},0)}
  else if(v=='v'&&BY[a[1]])detail(BY[a[1]]);else return go('home');
  scrollTo(0,0);var w=last[location.hash];if(v!='search'){var c=$$('button',main);var d=w!=null&&c[w]||$('.go',main);if(d){d.focus();d.scrollIntoView({block:'center'})}}}
+function site(p){var u='https://hongguoduanju.com'+p;window.TVApp&&TVApp.openSite?TVApp.openSite(u):window.open(u,'_blank')}
+function hgCard(t,sub,f){var b=el('button','card live flat'),im=el('span','im',t);b.appendChild(im);b.appendChild(el('em','',sub));b.onclick=f;return b}
+function hongguo(){main.appendChild(el('h2','','紅果短劇官網'));main.appendChild(el('p','note','直接開啟紅果官方網站播放。每部劇前幾集免登入，後面的集數由紅果決定是否要登入或用它的 App。'));
+ var g=el('div','grid');[['全部熱播榜','每天更新','/rank/hot-drama'],['真人劇','分類','/category/real-drama'],['漫劇','分類','/category/comic-drama'],['AI 劇','分類','/category/ai-drama'],['直播','紅果官方','/live'],['搜尋紅果','輸入劇名','/search']].forEach(function(x){g.appendChild(hgCard(x[0],x[1],function(){site(x[2])}))});
+ g.appendChild(hgCard('紅果 App',window.TVApp?'已安裝就直接開啟':'官方下載頁',function(){window.TVApp&&TVApp.openHongguo?TVApp.openHongguo():site('/download')}));main.appendChild(g);
+ (window.HG||[]).forEach(function(z){main.appendChild(el('h2','',z[0]));var r=el('div','row');z[1].forEach(function(x,i){r.appendChild(hgCard(x[1],'第 '+(i+1)+' 名',function(){site('/player/'+x[0])}))});main.appendChild(r)})}
 function detail(o){var h=el('div','hero'),x=el('div'),p=el('div','pic');p.style.backgroundImage='url(https://i.ytimg.com/vi/'+o.v+'/hqdefault.jpg)';x.appendChild(el('h1','',o.t));var s=his[o.id];
  x.appendChild(el('p','',[o.k=='C'?'':o.s,o.k=='C'?o.n+' 集完整節目，由新到舊':o.k=='L'?o.n+' 集，每集約 '+o.m+' 分鐘':o.m+' 分鐘',o.f].filter(Boolean).join('　')));
  var g=el('button','act go',s?(o.k=='L'?'繼續看第 '+(s.e+1)+' 集':'繼續播放'):'播放');g.onclick=function(){play(o,s?(s.v||s.e):0,s?s.p:0)};x.appendChild(g);
