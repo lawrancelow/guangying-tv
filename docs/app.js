@@ -79,7 +79,7 @@ function toggle(){if(Y&&Y.getPlayerState)playing()?Y.pauseVideo():Y.playVideo();
 function seek(s){if(Y&&Y.getCurrentTime&&cur.ids){var t=Math.max(0,Y.getCurrentTime()+s);Y.seekTo(t,true);toast((s>0?'快轉到 ':'倒退到 ')+Math.floor(t/60)+':'+('0'+Math.floor(t%60)).slice(-2))}}
 function epList(){epsP.innerHTML='';var a=Math.max(0,cur.e-20);cur.L.slice(a,cur.e+80).forEach(function(x,j){var b=el('button','ep'+(a+j==cur.e?' on':''),x[1]);b.onclick=function(){epsP.hidden=true;ep(a+j)};epsP.appendChild(b)})}
 function eps(){if(!cur.ids)return;epsP.hidden=!epsP.hidden;if(!epsP.hidden){epsP.className=cur.L?'list':'';cur.L?epList():epBtns(epsP,cur.o,cur.ids.length,cur.e);bar.classList.remove('off');($('.on',epsP)||epsP.firstChild).focus()}else{wake();$('[data-a=play]').focus()}}
-bar.onclick=function(e){var a=e.target.dataset.a;if(a=='back')close();if(a=='play')toggle();if(a=='prev')ep(cur.e-1);if(a=='next')ep(cur.e+1);if(a=='eps')eps();if(a=='full')document.fullscreenElement?document.exitFullscreen():P.requestFullscreen&&P.requestFullscreen()};
+bar.onclick=function(e){var a=e.target.dataset.a;if(a=='back')close();if(a=='play')toggle();if(a=='prev')ep(cur.e-1);if(a=='next')ep(cur.e+1);if(a=='eps')eps();if(a=='skip'){bar.classList.add('off');TVApp.cursor();toast('用方向鍵移動游標，按確認點擊，按返回結束')}if(a=='full')document.fullscreenElement?document.exitFullscreen():P.requestFullscreen&&P.requestFullscreen()};
 P.addEventListener('mousemove',wake);
 window.addEventListener('popstate',function(){if(!P.hidden)close(true)});
 window.addEventListener('hashchange',function(){if(P.hidden)render()});window.addEventListener('pagehide',function(){keep()});
@@ -101,6 +101,7 @@ document.addEventListener('keydown',function(e){var k=e.key;if(k=='MediaPlayPaus
  if(arrow){if(document.activeElement.tagName=='INPUT'&&(k=='ArrowLeft'||k=='ArrowRight'))return;move(k,document.body);e.preventDefault()}});
 main.addEventListener('focusin',function(e){if(e.target.tagName!='BUTTON')return;last[location.hash]=$$('button',main).indexOf(e.target);if(grow&&e.target.closest('.grid')){var g=e.target.closest('.grid');if([].indexOf.call(g.children,e.target)>g.children.length-16)grow()}});
 window.addEventListener('scroll',function(){if(grow&&innerHeight+scrollY>document.body.scrollHeight-900)grow()});
+if(window.TVApp){$('[data-a=skip]').hidden=false;$('[data-a=full]').hidden=true}
 nav.appendChild(el('strong','','光影匣'));TABS.forEach(function(t){var b=el('button','',t[1]);b.dataset.v=t[0];b.onclick=function(){go(t[0])};nav.appendChild(b)});
 render();if(document.activeElement==document.body){var f=$('.card',main);if(f)f.focus({preventScroll:true})}
 })();
